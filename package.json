@@ -1,0 +1,17 @@
+{
+  "name": "clase-31-fs",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Esto es el backend que tendrá los productos y usuarios",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "correr": "node --watch index.js"
+  },
+  "author": "JFAquinoPando",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0"
+  }
+}
