@@ -3,7 +3,9 @@ import cors from "cors";
 import { productos } from "./datos.js";
 
 const aplicacion = express()
-aplicacion.use(cors())
+aplicacion.use(cors({
+    exposedHeaders: ["X-Total-Count", "X-Total-Pages", "X-Current-Page", "X-Page-Size"]
+}))
 aplicacion.use(express.json())
 aplicacion.use(express.urlencoded({ extended: true }))
 let productosVariables = productos
@@ -72,7 +74,33 @@ aplicacion.post("/login", function (peticion, respuesta) {
 /* Apartado de productos */
 
 aplicacion.get("/productos", function (peticion, respuesta) {
-    respuesta.send(productosVariables)
+    const paginaQuery = peticion.query.pagina
+    const pagina = paginaQuery === undefined ? 1 : Number(paginaQuery)
+    const cantidadPorPagina = 20
+
+    if (
+        (paginaQuery !== undefined && typeof paginaQuery !== "string") ||
+        !Number.isSafeInteger(pagina) ||
+        pagina < 1 ||
+        !Number.isSafeInteger((pagina - 1) * cantidadPorPagina)
+    ) {
+        return respuesta.status(400).json({
+            mensaje: "El parámetro pagina debe ser un entero positivo."
+        })
+    }
+
+    const inicio = (pagina - 1) * cantidadPorPagina
+    const total = productosVariables.length
+    const totalPaginas = Math.ceil(total / cantidadPorPagina)
+    const productosPagina = productosVariables.slice(inicio, inicio + cantidadPorPagina)
+
+    respuesta.set({
+        "X-Total-Count": String(total),
+        "X-Total-Pages": String(totalPaginas),
+        "X-Current-Page": String(pagina),
+        "X-Page-Size": String(cantidadPorPagina)
+    })
+    respuesta.json(productosPagina)
 })
 
 aplicacion.get("/productos/:id", function (peticion, respuesta) {
