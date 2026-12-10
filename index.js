@@ -6,7 +6,7 @@ const aplicacion = express()
 aplicacion.use(cors())
 aplicacion.use(express.json())
 aplicacion.use(express.urlencoded({ extended: true }))
-
+let productosVariables = productos
 /*BD Usuarios */
 const usuarios = [
     {
@@ -69,9 +69,90 @@ aplicacion.post("/login", function (peticion, respuesta) {
 })
 
 
+/* Apartado de productos */
+
 aplicacion.get("/productos", function (peticion, respuesta) {
-    respuesta.send(productos)
+    respuesta.send(productosVariables)
 })
+
+aplicacion.get("/productos/:id", function (peticion, respuesta) {
+    const { id } = peticion.params
+    const resultado = productosVariables.filter(function (item) {
+        return item.id === parseInt(id)
+    })
+    respuesta.send(...resultado)
+})
+
+
+// Cuando el MÉTODO ES POST, su codigo de respuesta por defecto es 201
+aplicacion.post("/productos", function (peticion, respuesta) {
+    // Iphone 18 Pro Max
+    const {usuario, titulo, precio, descripcion, categoria, imagen} = peticion.body
+    const nuevoProducto = {
+        // si la cantidad actual de productos es 8
+        // el ultimo id antes de agregar este nuevo era 7
+        id: productos.length + 1,
+        title: titulo,
+        price: precio,
+        description: descripcion,
+        category: categoria,
+        image: imagen,
+        creador: usuario,
+        rating: {
+            rate: 0,
+            count: 0
+        }
+    }
+    productosVariables.push(nuevoProducto)
+    respuesta.status(201).json({"mensaje": "Se ha creado el producto", detalles: nuevoProducto})
+})
+
+//Ahora vamos a eliminar el producto... mediante su ID
+aplicacion.delete("/productos/:id", function (peticion, respuesta) {
+
+    const { id } = peticion.params
+    productosVariables = productosVariables.filter(
+        function(item){
+            return item.id !== parseInt(id)
+        }
+    )
+    respuesta.send(productosVariables)
+})
+
+
+//Ahora vamos a editar el producto... mediante su ID y el cuerpo (si, como si fuera un POST)
+aplicacion.put("/productos/:id", function (peticion, respuesta) {
+
+    const { id } = peticion.params
+    const { usuario, titulo, descripcion, categoria, imagen, precio } = peticion.body
+    const posicion = productosVariables.findIndex(function (item) {
+        return parseInt(id) === item.id
+    })
+    productosVariables[posicion] = {
+        ...productosVariables[posicion],
+        title: titulo,
+        price: precio,
+        description: descripcion,
+        category: categoria,
+        image: imagen,
+        creador: usuario,
+    }
+    respuesta.send(productosVariables[posicion])
+})
+
+/* 
+"id": 1,
+"title": "Fjallraven - Foldsack No. 1 Backpack, Fits 15 Laptops",
+"price": 109.95,
+"description": "Your perfect pack for everyday use and walks in the forest. Stash your laptop (up to 15 inches) in the padded sleeve, your everyday",
+"category": "men's clothing",
+"image": "https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_t.png",
+"rating": {
+    "rate": 3.9,
+    "count": 120
+}
+*/
+
 
 aplicacion.listen(3500, () => {
     console.log(`Hola, estamos en la url ---> http://localhost:3500`);
