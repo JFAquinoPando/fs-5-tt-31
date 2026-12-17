@@ -9,6 +9,71 @@ aplicacion.use(cors({
 aplicacion.use(express.json())
 aplicacion.use(express.urlencoded({ extended: true }))
 let productosVariables = productos
+let publicaciones = [
+    {
+        titulo: "Lanzamiento de la nueva colección de verano",
+        contenido: "Ya se encuentran disponibles las nuevas prendas de temporada con descuentos especiales por tiempo limitado.",
+        fecha: "2026-12-08",
+        estado: "publicado",
+        imagen: "https://picsum.photos/seed/pub1/800/450"
+    },
+    {
+        titulo: "Guía para elegir la mochila ideal",
+        contenido: "Te contamos qué tener en cuenta según el tamaño de tu notebook, el material y la comodidad para el uso diario.",
+        fecha: "2026-12-09",
+        estado: "publicado",
+        imagen: "https://picsum.photos/seed/pub2/800/450"
+    },
+    {
+        titulo: "Novedades en accesorios y joyería",
+        contenido: "Sumamos nuevos modelos en plata y acero quirúrgico pensados para combinar con cualquier estilo.",
+        fecha: "2026-12-10",
+        estado: "publicado",
+        imagen: "https://picsum.photos/seed/pub3/800/450"
+    },
+    {
+        titulo: "Consejos para cuidar tus prendas de algodón",
+        contenido: "Lavado con agua fría, secado a la sombra y otros hábitos simples para que tu ropa dure mucho más.",
+        fecha: "2026-12-11",
+        estado: "publicado",
+        imagen: "https://picsum.photos/seed/pub4/800/450"
+    },
+    {
+        titulo: "Promoción especial de fin de semana",
+        contenido: "Aprovecha envíos sin cargo en compras superiores al mínimo establecido durante todo el sábado y domingo.",
+        fecha: "2026-12-12",
+        estado: "borrador",
+        imagen: "https://picsum.photos/seed/pub5/800/450"
+    },
+    {
+        titulo: "Cómo organizar tu espacio de trabajo en casa",
+        contenido: "Ideas prácticas de iluminación, orden y ergonomía para mejorar tu concentración mientras estudias o trabajas.",
+        fecha: "2026-12-13",
+        estado: "publicado",
+        imagen: "https://picsum.photos/seed/pub6/800/450"
+    },
+    {
+        titulo: "Los productos más elegidos del mes",
+        contenido: "Repasamos el ranking con los artículos favoritos de nuestros clientes durante las últimas semanas.",
+        fecha: "2026-12-14",
+        estado: "publicado",
+        imagen: "https://picsum.photos/seed/pub7/800/450"
+    },
+    {
+        titulo: "Actualización de horarios de atención",
+        contenido: "Durante diciembre extendemos nuestro horario de atención para responder consultas y coordinar entregas.",
+        fecha: "2026-12-15",
+        estado: "borrador",
+        imagen: "https://picsum.photos/seed/pub8/800/450"
+    },
+    {
+        titulo: "Resumen de novedades y próximos ingresos",
+        contenido: "Adelantamos algunas de las categorías que se sumarán al catálogo en las próximas semanas.",
+        fecha: "2026-12-16",
+        estado: "publicado",
+        imagen: "https://picsum.photos/seed/pub9/800/450"
+    }
+]
 /*BD Usuarios */
 const usuarios = [
     {
@@ -37,9 +102,24 @@ aplicacion.get("/usuarios", function (peticion, respuesta) {
     })])
 })
 
+aplicacion.post("/registro", function (peticion, respuesta) {
+    const { correo, clave, usuario } = peticion.body
+
+    if (correo.trim().length === 0 || 
+        clave.trim().length === 0 || 
+        usuario.trim().length === 0 ) {
+        respuesta.status(403).json({mensaje: "los datos deben estar cargados"})
+        return
+    }
+    const claveCodificada = Buffer.from(clave, 'utf8').toString('base64')
+    const usuarioNuevo = { correo, clave, usuario }
+    usuarios.push(usuarioNuevo)
+    respuesta.status(201).json({ mensaje: "Usuario creado", usuario })
+})
+
 aplicacion.post("/login", function (peticion, respuesta) {
     console.log(peticion.body);
-    
+
     const { correo, clave } = peticion.body
     const claveCodificada = Buffer.from(clave, 'utf8').toString('base64')
 
@@ -70,6 +150,37 @@ aplicacion.post("/login", function (peticion, respuesta) {
 
 })
 
+
+/* Apartado de publicaciones */
+aplicacion.get("/publicaciones", function (peticion, respuesta) {
+    respuesta.send(publicaciones)
+})
+
+aplicacion.get("/publicaciones/:id", function (peticion, respuesta) {
+    const { id } = peticion.params
+    respuesta.send(publicaciones[id])
+})
+
+aplicacion.post("/publicaciones", function (peticion, respuesta) {
+
+    /*  const { fecha, estado, contenido, titulo, imagen } = peticion.body */
+    const publicacion = {
+        /* fecha, estado, contenido, titulo, imagen */
+        ...peticion.body
+    }
+    publicaciones.push(
+        publicacion
+    )
+    respuesta.status(201).json(publicacion)
+})
+
+aplicacion.delete("/publicaciones/:id", function (peticion, respuesta) {
+    const { id } = peticion.params
+    publicaciones = publicaciones.filter(function (item, indice) {
+        return Number(id) !== indice
+    })
+    respuesta.send(publicaciones)
+})
 
 /* Apartado de productos */
 
@@ -115,7 +226,7 @@ aplicacion.get("/productos/:id", function (peticion, respuesta) {
 // Cuando el MÉTODO ES POST, su codigo de respuesta por defecto es 201
 aplicacion.post("/productos", function (peticion, respuesta) {
     // Iphone 18 Pro Max
-    const {usuario, titulo, precio, descripcion, categoria, imagen} = peticion.body
+    const { usuario, titulo, precio, descripcion, categoria, imagen } = peticion.body
     const nuevoProducto = {
         // si la cantidad actual de productos es 8
         // el ultimo id antes de agregar este nuevo era 7
@@ -132,7 +243,7 @@ aplicacion.post("/productos", function (peticion, respuesta) {
         }
     }
     productosVariables.push(nuevoProducto)
-    respuesta.status(201).json({"mensaje": "Se ha creado el producto", detalles: nuevoProducto})
+    respuesta.status(201).json({ "mensaje": "Se ha creado el producto", detalles: nuevoProducto })
 })
 
 //Ahora vamos a eliminar el producto... mediante su ID
@@ -140,7 +251,7 @@ aplicacion.delete("/productos/:id", function (peticion, respuesta) {
 
     const { id } = peticion.params
     productosVariables = productosVariables.filter(
-        function(item){
+        function (item) {
             return item.id !== parseInt(id)
         }
     )
