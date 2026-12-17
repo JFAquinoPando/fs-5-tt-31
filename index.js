@@ -90,7 +90,7 @@ const usuarios = [
 
 aplicacion.get("/", function (peticion, respuesta) {
     respuesta.send("Hola, bienvenido")
-})
+}) 
 
 
 aplicacion.get("/usuarios", function (peticion, respuesta) {
